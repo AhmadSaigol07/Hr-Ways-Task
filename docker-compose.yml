@@ -1,0 +1,50 @@
+services:
+    db:
+        image: mysql:8.0
+        container_name: translation_db
+        restart: unless-stopped
+        ports:
+            - "3306:3306"
+        command: --default-authentication-plugin=mysql_native_password
+        environment:
+            MYSQL_ALLOW_EMPTY_PASSWORD: "yes" # 👈 added
+            MYSQL_DATABASE: translation_management
+        networks:
+            - app-network
+
+    phpmyadmin:
+        image: phpmyadmin/phpmyadmin
+        container_name: translation_phpmyadmin
+        restart: unless-stopped
+        ports:
+            - "8080:80"
+        environment:
+            PMA_HOST: db
+            PMA_PORT: 3306
+            PMA_USER: root
+            PMA_PASSWORD: "" # explicitly empty
+        depends_on:
+            - db
+        networks:
+            - app-network
+
+    app:
+      build:
+          context: .
+          dockerfile: Dockerfile
+      container_name: translation_app
+      restart: unless-stopped
+      volumes:
+          - .:/var/www/html
+      working_dir: /var/www/html
+      depends_on:
+          - db
+      networks:
+          - app-network
+      ports:
+          - "8000:80" # Laravel accessible at http://localhost:8000
+      command: php artisan serve --host=127.0.0.0 --port=8000
+
+networks:
+    app-network:
+        driver: bridge
