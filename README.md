@@ -14,7 +14,7 @@ A Laravel-based API service for managing translations with support for multiple 
 
 ## Setup Instructions
 
-1. Clone the repository
+1. Clone the repository from "main" branch
 2. Run `composer install`
 3. Copy `.env.example` to `.env` and configure your database
 4. Run `php artisan key:generate`
